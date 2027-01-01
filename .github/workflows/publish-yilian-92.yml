@@ -1,9 +1,9 @@
-name: Publish verified Yilian 92 APK
+name: Verify published Yilian 92 APK
 on:
   push:
     branches: [dist/yilian-92]
 permissions:
-  contents: write
+  contents: read
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -15,8 +15,11 @@ jobs:
         run: |
           cat dist/92/part-* > Yilian-v4.4.6-92.apk
           echo "99c47667f8275aeb9677a4b399416a4046d2f250f5275e4a7d71ddbbf17f080a  Yilian-v4.4.6-92.apk" | sha256sum -c -
-      - name: Publish Android test build
+      - name: Compare public download with original APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v4.4.6-92 Yilian-v4.4.6-92.apk --target "$GITHUB_SHA" --title "一涟 Android 4.4.6 (92)" --prerelease --notes "Android 7.0+ · 一涟新图标与应用名称，保留蓝莓助手。此标签分发安装包，主分支源码基线为构建 84。SHA-256 99c47667f8275aeb9677a4b399416a4046d2f250f5275e4a7d71ddbbf17f080a"
+          mkdir downloaded
+          gh release download v4.4.6-92 --pattern '*.apk' --dir downloaded
+          cmp Yilian-v4.4.6-92.apk downloaded/Yilian-v4.4.6-92.apk
+          sha256sum downloaded/*.apk
