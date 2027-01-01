@@ -1,49 +1,34 @@
-# SmartHydration · 蓝莓智能杯垫
+# 一涟 · SmartHydration
 
-喝水后，把杯子放回原处。杯垫将取杯前后的稳定重量传给 Android，手机估算这次减少了多少水。例如 650 g → 空载 → 530 g，目标是只产生一笔约 120 mL 的记录。倒水、换杯与喝水可能产生相似信号，结果仅用于个人记录。
+把常用的杯子放回桌面，杯垫通过蓝牙传回重量，一涟估算饮水量。蓝莓是应用内的猫咪助手。你可以和它约定提醒时间，也可以只与指定的好友分享进度。
 
-**Android 4.3.1+84 · 研究原型 · 2026-12-27**  
-[项目结题报告](REPORT.md) · [下载完整软件源码包](https://github.com/zhaomy1230/SmartHydration/raw/refs/heads/main/SmartHydration-source.zip) · [MIT 许可范围](LICENSE)
+**Android 4.4.6（92）** · 2027-01-01 · Android 7.0+ · 内测版
 
-## 快速复核
+[下载安装包](https://github.com/zhaomy1230/SmartHydration/releases/download/v4.4.6-92/Yilian-v4.4.6-92.apk) · [发布页](https://github.com/zhaomy1230/SmartHydration/releases/tag/v4.4.6-92) · [下载构建 92 源码](./Yilian92-source.zip?raw=true) · [项目报告](REPORT.md) · [许可范围](LICENSE)
 
-下载并解压源码包，进入含 pubspec.yaml 的目录。以下命令按项目根目录执行，不依赖私人云环境。
+安装包 SHA-256  
+`99c47667f8275aeb9677a4b399416a4046d2f250f5275e4a7d71ddbbf17f080a`
+
+### 怎么体验
+
+1. 没有杯垫也可以手动记水，看看今日进度，再撤销刚才的记录。
+2. 在提醒诊断中分别试横幅和 60 秒后台定时测试。按 Home 回桌面，先观察通知，再重新进入应用看回调时间。
+3. 有配套硬件时，在设备页面连接杯垫，用同一只水杯取放并核对记录。倒水、续水和喝水可能产生相同的重量变化。数据只供个人记录。
+
+### 怎样读源码
+
+解压 Yilian92-source.zip。Android 与 Flutter 代码在 android 和 lib，接口实现在 backend，测试在 test，联调固件和协议在 firmware。主分支另保留 SmartHydration-source.zip 作为构建 84 历史快照，发布标签的自动生成源码包对应安装包分发分支，请使用上面的 92 版源码链接。
+
+公开副本移除了本机路径、构建缓存和签名配置文件，云环境 ID 使用 your-cloudbase-environment 占位。图标和代码保留，猫咪图片与视频不单独授权。在本地复核时，将本页签名 APK 放在源码根目录，再执行以下命令恢复应用资源。正式连接云服务需要自行配置环境，切勿将私钥写入客户端。
 
 ```sh
-# Python 3，标准库。静态协议检查与模拟数据，不需要连接硬件
-python firmware/tests/host_protocol_test.py
-
-# Node.js 22.5+，使用本地测试环境
+python restore_assets.py Yilian-v4.4.6-92.apk
+flutter pub get
+flutter test test/acceptance91_test.dart
+flutter build apk --debug
 cd backend
 npm ci
 npm test
-cd ..
-
-# Flutter，需匹配 pubspec.yaml 中的 Dart SDK 并配置 Android SDK
-flutter pub get
-flutter test test/release84_test.dart
-flutter test test/ble_hotfix_10hz_fullchain_test.dart
-flutter run -d <android-device-id>
 ```
 
-Windows 上 SQLite FFI 用例需要系统可加载 sqlite3。首次启动可先体验本机手动记录。若要运行本地后端，在 backend 目录执行 npm run dev，开发环境默认使用 SQLite 和端口 8080。服务凭据只在本地环境中配置，不要提交到 Git。
-
-## 源码导航
-
-|路径|建议先看什么|
-|---|---|
-|lib/services/device/|从 stability_analyzer.dart 读稳定平台判断，再看 drink_event_pipeline.dart 如何入账|
-|lib/data/|账号分区、事件存储与重复写入处理|
-|lib/ui/|首页、好友、聊天与设备交互|
-|android/|原生 BLE 桥接、通知及 Gradle 配置|
-|backend/src/ 与 backend/cloudbase/|Fastify 路由、服务与 001 至 010 数据库脚本|
-|firmware/|ESP32 参考固件与主机端协议测试|
-|test/、backend/test/ 与 docs/|模拟输入、回归用例、复测日志及限制|
-
-## 复现范围
-
-公开版以构建 84 的代码为基础，环境名已换成 smarthydration-test-xxxxxxxxxxxx。使用自己的测试项目替换占位符。自行配置 HYDRATION_CHAT_API_URL 和 HYDRATION_SOCIAL_API_URL 等构建参数，按 backend/src/config.js 配置后端。切勿把模型密钥放入客户端。数据库脚本须先在隔离环境核对权限和依赖。verify-*.mjs 可能产生远程写入，不属于上述离线复核步骤。
-
-不分发个人账号、签名材料、原版角色图像和视频。角色图片路径使用项目自带启动图占位，视频目录仅保留说明。未复验公开版的完整 Android 打包、视频降级及全部界面测试。固件为联调参考，接线、去皮和标定均需按具体硬件确认。不要将模拟结果作为实物精度证明。
-
-后端和协议测试结果见源码包 docs/verification.md。历史签名包的测试结论不能自动转移到更换配置后的新构建。
+调试应用与正式安装包签名不同。外壳、固件和标定应当与自己的接线和器件核对。详见源码包内 README.md 及 firmware/BLE-Offline-v2.md。
